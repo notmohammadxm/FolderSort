@@ -126,13 +126,11 @@ function App() {
     setSettingsBusy(true)
     setTestResult('')
     try {
-      if (apiKey.trim() || clearApiKey) {
-        const saved = await window.folderSort.saveSettings({ baseUrl, model, apiKey, clearApiKey })
-        setApiKey('')
-        setClearApiKey(false)
-        await refreshSettings()
-        if (!saved.hasApiKey) throw new Error('No API key is saved.')
-      }
+      const saved = await window.folderSort.saveSettings({ baseUrl, model, apiKey, clearApiKey })
+      setApiKey('')
+      setClearApiKey(false)
+      await refreshSettings()
+      if (!saved.hasApiKey) throw new Error('No API key is saved.')
       const result = await window.folderSort.testConnection()
       setTestResult('Connected · ' + result.model + ' · ' + result.response)
     } catch (error) {
