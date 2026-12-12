@@ -1,0 +1,8 @@
+node_modules/
+out/
+release/
+build/icon.ico
+src/renderer/public/
+.DS_Store
+*.log
+.env
