@@ -8,7 +8,7 @@
     "dev": "electron-vite dev",
     "prebuild": "node scripts/prepare-assets.mjs",
     "build": "electron-vite build",
-    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
     "preview": "electron-vite preview",
     "predev": "node scripts/prepare-assets.mjs"
   },
