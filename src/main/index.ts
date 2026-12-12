@@ -1,16 +1,13 @@
 import { app, BrowserWindow, dialog, ipcMain, safeStorage } from 'electron'
-import { existsSync } from 'node:fs'
 import { mkdir, lstat, readdir, realpath, link, unlink, writeFile, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
 
 type InventoryEntry = { path: string; type: 'file' | 'folder'; size: number; extension: string }
 type AiSettings = { baseUrl: string; model: string; apiKey: string }
 type ProposedMove = { source: string; destinationFolder: string; destination: string }
 type PendingPlan = { root: string; folders: string[]; moves: ProposedMove[]; summary: string; createdAt: number }
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 let mainWindow: BrowserWindow | null = null
 let activeRoot: string | null = null
 let settings: AiSettings = { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', apiKey: '' }
@@ -300,8 +297,9 @@ You are a planning assistant, not a filesystem executor.`
         } else if (name === 'propose_folder') {
           const folder = normalizeRelativePath(args.path)
           if (filePaths.has(folder)) throw new Error('A file already exists at that path.')
-          for (const part of folder.split('/').slice(0, -1)) {
-            const prefix = folder.split('/').slice(0, folder.split('/').indexOf(part) + 1).join('/')
+          const parts = folder.split('/')
+          for (let index = 1; index < parts.length; index++) {
+            const prefix = parts.slice(0, index).join('/')
             if (filePaths.has(prefix)) throw new Error('A parent path is an existing file.')
           }
           proposedFolders.add(folder)
@@ -340,6 +338,7 @@ async function assertNoSymlinkPath(root: string, relative: string, requireFile: 
     const last = index === parts.length - 1
     if (!last && !stat.isDirectory()) throw new Error('A parent path is not a folder.')
     if (last && requireFile && !stat.isFile()) throw new Error('The source is no longer a regular file.')
+    if (last && !requireFile && !stat.isDirectory()) throw new Error('The destination path is not a folder.')
     if (!last && requireFile === false && !stat.isDirectory()) throw new Error('The destination path contains a non-folder item.')
   }
   return current
