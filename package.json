@@ -46,7 +46,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "FolderSort-Setup-${version}-${arch}.${ext}"
@@ -59,8 +61,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "FolderSort",
       "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeader": "build/icon.ico"
+      "uninstallerIcon": "build/icon.ico"
     }
   }
 }
