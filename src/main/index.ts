@@ -298,12 +298,16 @@ You are a planning assistant, not a filesystem executor.`
           const folder = normalizeRelativePath(args.path)
           if (filePaths.has(folder)) throw new Error('A file already exists at that path.')
           const parts = folder.split('/')
-          for (let index = 1; index < parts.length; index++) {
+          const acceptedPaths: string[] = []
+          for (let index = 1; index <= parts.length; index++) {
             const prefix = parts.slice(0, index).join('/')
-            if (filePaths.has(prefix)) throw new Error('A parent path is an existing file.')
+            if (filePaths.has(prefix)) throw new Error('A folder path conflicts with an existing file.')
+            if (!existingFolders.has(prefix)) {
+              proposedFolders.add(prefix)
+              acceptedPaths.push(prefix)
+            }
           }
-          proposedFolders.add(folder)
-          result = { accepted: true, path: folder, note: 'This is a proposal only. No folder has been created.' }
+          result = { accepted: true, paths: acceptedPaths, note: 'This is a proposal only. No folder has been created.' }
         } else if (name === 'propose_move') {
           const source = normalizeRelativePath(args.source)
           const destinationFolder = normalizeRelativePath(args.destination_folder)
